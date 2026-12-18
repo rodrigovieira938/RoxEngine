@@ -76,7 +76,7 @@ fetch_git_deps(
     https://github.com/ocornut/imgui          origin/docking
     https://github.com/gabime/spdlog          v1.15.3
     https://github.com/rodrigovieira938/alina main
-    https://github.com/assimp/assimp          v6.0.6
+    https://github.com/assimp/assimp          v6.0.3
 )
 # Without this the app can't find the dlls
 if(TARGET slang-glslang)
