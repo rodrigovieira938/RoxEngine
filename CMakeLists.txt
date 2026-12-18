@@ -104,21 +104,27 @@ foreach(var ${all_vars})
     endif()
 endforeach()
 
-set(COMPILE_COMMANDS_FILE "${CMAKE_BINARY_DIR}/compile_commands.json")
+set(COMPILE_COMMANDS_SOURCE "${CMAKE_BINARY_DIR}/compile_commands.json")
 
-if(EXISTS "${COMPILE_COMMANDS_FILE}")
-    
-    #Gets the path of where the compile_commands.json must be copied to. eg: .../build/debug .../build/ 
-    string(REGEX REPLACE ".*(/build/)" "" COMPILE_COMMAND_DIR "${CMAKE_BINARY_DIR}")
-    string(REGEX REPLACE "^/build/" "" COMPILE_COMMAND_DIR "${COMPILE_COMMAND_DIR}")
-    if(COMPILE_COMMAND_DIR STREQUAL "")
-        set(COMPILE_COMMAND_DIR "${CMAKE_BINARY_DIR}")
-    else()
-        string(REGEX REPLACE "/${COMPILE_COMMAND_DIR}$" "" COMPILE_COMMAND_DIR "${CMAKE_BINARY_DIR}")
-    endif()
-    
-    if(DEFINED COMPILE_COMMAND_DIR)
-        file(MAKE_DIRECTORY "${COMPILE_COMMAND_DIR}")
-        file(COPY "${COMPILE_COMMANDS_FILE}" DESTINATION "${COMPILE_COMMAND_DIR}" FILE_PERMISSIONS OWNER_READ OWNER_WRITE)
-    endif()
+if(DEFINED COMPILE_COMMANDS_FILE)
+    set(COMPILE_COMMANDS_DESTINATION_DIR "${COMPILE_COMMANDS_FILE}")
+else()
+    set(COMPILE_COMMANDS_DESTINATION_DIR "${CMAKE_SOURCE_DIR}/build")
 endif()
+set(COMPILE_COMMANDS_DESTINATION "${COMPILE_COMMANDS_DESTINATION_DIR}/compile_commands.json")
+
+file(MAKE_DIRECTORY "${COMPILE_COMMANDS_DESTINATION_DIR}")
+
+if(EXISTS "${COMPILE_COMMANDS_SOURCE}")
+    file(COPY "${COMPILE_COMMANDS_SOURCE}"
+         DESTINATION "${COMPILE_COMMANDS_DESTINATION_DIR}"
+         FILE_PERMISSIONS OWNER_READ OWNER_WRITE)
+endif()
+
+add_custom_target(copy_compile_commands ALL
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${COMPILE_COMMANDS_SOURCE}"
+            "${COMPILE_COMMANDS_DESTINATION}"
+    BYPRODUCTS "${COMPILE_COMMANDS_DESTINATION}"
+    COMMENT "Copying compile_commands.json"
+)
