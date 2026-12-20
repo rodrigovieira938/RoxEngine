@@ -21,8 +21,8 @@
 #include <RoxEngine/core/renderer/ShaderReflection.hpp>
 #include <RoxEngine/core/renderer/slang/filesystem.hpp>
 #include <RoxEngine/core/renderer/Transform.hpp>
-#include <RoxEngine/core/renderer/URP/MeshRendererer.hpp>
-#include <RoxEngine/core/renderer/URP/UniversalRenderingPipeline.hpp>
+#include <RoxEngine/renderer-pipeline/urp/MeshRendererer.hpp>
+#include <RoxEngine/renderer-pipeline/urp/UniversalRenderingPipeline.hpp>
 #include <RoxEngine/core/window/Window.hpp>
 #include <RoxEngine/ecs/ecs.hpp>
 #include <RoxEngine/ui/imgui.hpp>
