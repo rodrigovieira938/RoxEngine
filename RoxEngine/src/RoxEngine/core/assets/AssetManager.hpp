@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include <RoxEngine//core/filesystem/Filesystem.hpp>
+#include <RoxEngine/core/filesystem/Filesystem.hpp>
 #include <RoxEngine/core/assets/AssimpDecoder.hpp>
 
 namespace RoxEngine::AssetManager {
