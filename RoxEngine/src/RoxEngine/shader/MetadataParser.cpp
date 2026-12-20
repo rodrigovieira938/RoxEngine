@@ -33,8 +33,7 @@ namespace RoxEngine::shader::MetadataParser {
             return s.substr(start, end - start);
         }
         inline std::string toLower(std::string_view s) {
-            std::string out;
-            out.reserve(s.size());
+            std::string out(s);
             for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
             return out;
         }
@@ -202,7 +201,7 @@ namespace RoxEngine::shader::MetadataParser {
             return tags;
         }
     }
-    bool parseDirectiveLine(std::string_view rawLine, std::string_view& directive, std::string_view value) {
+    bool parseDirectiveLine(std::string_view rawLine, std::string_view& directive, std::string_view& value) {
         std::string_view line = utils::trim(rawLine);
         if(!line.starts_with("//")) return false;
 
