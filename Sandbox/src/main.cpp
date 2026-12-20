@@ -1,22 +1,7 @@
 
 #include <RoxEngine/runtime/RoxEngine.hpp>
-#include <cstdlib>
 #include <filesystem>
-#include <iostream>
-#include "glm/ext/matrix_clip_space.hpp"
-#include "glm/ext/matrix_transform.hpp"
-#include "glm/fwd.hpp"
-#include "imgui.h"
-#include "shaderc/MaterialBinary.hpp"
-#include "slang.h"
-#include <glm/glm.hpp>
-#include <sstream>
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtx/quaternion.hpp>
 #include <glm/gtx/string_cast.hpp>
-#include <assimp/scene.h>
-#include <shaderc/BatchCompiler.hpp>
-
 using namespace RoxEngine;
 
 struct SimpleCamera {
