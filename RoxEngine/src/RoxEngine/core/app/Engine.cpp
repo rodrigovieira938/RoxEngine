@@ -1,9 +1,9 @@
-#include "GLFW/glfw3.h"
-#include "RoxEngine/profiler/profiler.hpp"
-#include <RoxEngine/core/Engine.hpp>
-#include <RoxEngine/input/Input.hpp>
-#include <RoxEngine/platforms/GLFW/GLFWWindow.hpp>
-#include <RoxEngine/imgui/imgui.hpp>
+#include <GLFW/glfw3.h>
+#include <RoxEngine/core/profiler/profiler.hpp>
+#include <RoxEngine/core/app/Engine.hpp>
+#include <RoxEngine/core/input/Input.hpp>
+#include <RoxEngine/backend/GLFW/GLFWWindow.hpp>
+#include <RoxEngine/ui/imgui.hpp>
 namespace RoxEngine {
     static Engine* sEngine = nullptr;
     Engine* Engine::Get() {

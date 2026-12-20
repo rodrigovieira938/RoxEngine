@@ -1,6 +1,6 @@
 #pragma once
-#include <RoxEngine/core/Errors.hpp>
-#include <RoxEngine/core/Panic.hpp>
+#include <RoxEngine/core/base/Errors.hpp>
+#include <RoxEngine/core/base/Panic.hpp>
 #include <memory>
 namespace RoxEngine {
 	template<typename T>

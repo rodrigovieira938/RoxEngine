@@ -1,6 +1,6 @@
 #pragma once
-#include <RoxEngine/renderer/Mesh.hpp>
-#include <RoxEngine/renderer/Material.hpp>
+#include <RoxEngine/core/renderer/Mesh.hpp>
+#include <RoxEngine/core/renderer/Material.hpp>
 
 namespace RoxEngine {
     struct MeshRenderer {

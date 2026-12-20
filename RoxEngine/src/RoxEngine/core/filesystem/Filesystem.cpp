@@ -1,6 +1,6 @@
 #include <filesystem>
-#include <RoxEngine/filesystem/Filesystem.hpp>
-#include <RoxEngine/filesystem/MimeTypeDB.hpp>
+#include <RoxEngine/core/filesystem/Filesystem.hpp>
+#include <RoxEngine/core/filesystem/MimeTypeDB.hpp>
 #include <fstream>
 namespace fs = std::filesystem;
 

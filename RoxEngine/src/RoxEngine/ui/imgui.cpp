@@ -1,11 +1,11 @@
-#include "RoxEngine/platforms/GLFW/GLFWWindow.hpp"
+#include <RoxEngine/backend/GLFW/GLFWWindow.hpp>
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <backends/imgui_impl_opengl3.cpp>
 #include <backends/imgui_impl_glfw.cpp>
 #include <misc/cpp/imgui_stdlib.cpp>
 #include <memory>
-#include <RoxEngine/imgui/imgui.hpp>
-#include <RoxEngine/core/Engine.hpp>
+#include <RoxEngine/ui/imgui.hpp>
+#include <RoxEngine/core/app/Engine.hpp>
 
 namespace RoxEngine {
     void ImGuiLayer::Init() {

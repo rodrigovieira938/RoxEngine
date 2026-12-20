@@ -1,9 +1,9 @@
 #pragma once
-#include "RoxEngine/renderer/Material.hpp"
+#include <RoxEngine/core/renderer/Material.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <RoxEngine/ecs/ecs.hpp>
-#include <RoxEngine/renderer/Mesh.hpp>
+#include <RoxEngine/core/renderer/Mesh.hpp>
 #include <string_view>
 
 namespace RoxEngine::AssetManager {

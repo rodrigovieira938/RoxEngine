@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include <RoxEngine/utils/Utils.hpp>
+#include <RoxEngine/core/base/Utils.hpp>
 
 namespace RoxEngine {
     namespace ShaderReflection {

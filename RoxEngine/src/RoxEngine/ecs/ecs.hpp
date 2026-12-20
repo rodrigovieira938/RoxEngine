@@ -1,5 +1,4 @@
 #pragma once
-#include "RoxEngine/utils/Utils.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -7,6 +6,7 @@
 #include <string>
 #include <type_traits>
 #include <vector>
+#include <RoxEngine/core/base/Utils.hpp>
 
 namespace RoxEngine {
     template<typename T>

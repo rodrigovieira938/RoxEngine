@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <alina/alina.hpp>
-#include <RoxEngine/utils/Utils.hpp>
+#include <RoxEngine/core/base/Utils.hpp>
 namespace RoxEngine {
     class Window {
     public:

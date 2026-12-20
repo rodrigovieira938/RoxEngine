@@ -1,5 +1,5 @@
 #pragma once
-#include <RoxEngine/profiler/cpu_profiler.hpp>
+#include <RoxEngine/core/profiler/cpu_profiler.hpp>
 #include <glad/gl.h>
 namespace RoxEngine::Profiler {
     void glad_prefunc(const char *name, GLADapiproc, int, ...);

@@ -1,9 +1,9 @@
 #pragma once
 #include "alina/alina.hpp"
 #include "shaderc/MaterialBinary.hpp"
-#include <RoxEngine/utils/Utils.hpp>
+#include <RoxEngine/core/base/Utils.hpp>
 #include <glm/glm.hpp>
-#include <RoxEngine/renderer/alina/ResourcePool.hpp>
+#include <RoxEngine/core/renderer/alina/ResourcePool.hpp>
 #include <string>
 
 namespace RoxEngine {

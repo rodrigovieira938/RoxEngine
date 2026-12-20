@@ -1,11 +1,11 @@
 #pragma once
 #include "alina/alina.hpp"
-#include <RoxEngine/utils/Utils.hpp>
+#include <RoxEngine/core/base/Utils.hpp>
 #include <array>
 #include <glm/glm.hpp>
 #include <vector>
-#include <RoxEngine/renderer/alina/ResourcePool.hpp>
-#include <RoxEngine/renderer/ShaderReflection.hpp>
+#include <RoxEngine/core/renderer/alina/ResourcePool.hpp>
+#include <RoxEngine/core/renderer/ShaderReflection.hpp>
 
 namespace RoxEngine {
     class Mesh {

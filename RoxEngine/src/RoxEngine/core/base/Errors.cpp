@@ -1,4 +1,4 @@
-#include <RoxEngine/core/Errors.hpp>
+#include <RoxEngine/core/base/Errors.hpp>
 namespace RoxEngine
 {
 	RuntimeError::RuntimeError(const std::string& error) noexcept : mMessage(error) {}

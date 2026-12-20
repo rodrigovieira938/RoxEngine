@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
-#include <RoxEngine/filesystem/Filesystem.hpp>
-#include <RoxEngine/assetmanager/AssimpDecoder.hpp>
+#include <RoxEngine//core/filesystem/Filesystem.hpp>
+#include <RoxEngine/core/assets/AssimpDecoder.hpp>
 
 namespace RoxEngine::AssetManager {
 	template<typename T>

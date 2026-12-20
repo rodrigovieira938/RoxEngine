@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include <RoxEngine/core/Window.hpp>
+#include <RoxEngine/core/window/Window.hpp>
 namespace RoxEngine::GLFW {
     enum class RendererBackend {
         AUTO = 0,

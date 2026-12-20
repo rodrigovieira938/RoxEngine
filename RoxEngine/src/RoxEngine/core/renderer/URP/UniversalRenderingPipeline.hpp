@@ -1,10 +1,10 @@
 #pragma once
 #include <alina/alina.hpp>
-#include <RoxEngine/renderer/RendereringPipeline.hpp>
-#include <RoxEngine/renderer/alina/ResourcePool.hpp>
-#include <RoxEngine/renderer/Material.hpp>
+#include <RoxEngine/core/renderer/RendereringPipeline.hpp>
+#include <RoxEngine/core/renderer/alina/ResourcePool.hpp>
+#include <RoxEngine/core/renderer/Material.hpp>
 #include <optional>
-#include "RoxEngine/renderer/Transform.hpp"
+#include <RoxEngine/core/renderer/Transform.hpp>
 namespace RoxEngine {
     class UniversalRenderingPipeline : public RenderingPipeline{
     public:

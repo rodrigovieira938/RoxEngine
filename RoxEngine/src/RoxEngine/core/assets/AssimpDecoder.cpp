@@ -1,12 +1,12 @@
-#include "RoxEngine/renderer/Transform.hpp"
-#include "RoxEngine/renderer/URP/MeshRendererer.hpp"
-#include <RoxEngine/core/Logger.hpp>
-#include <RoxEngine/renderer/Mesh.hpp>
-#include <RoxEngine/assetmanager/AssimpDecoder.hpp>
+#include <RoxEngine/core/renderer/Transform.hpp>
+#include <RoxEngine/core/renderer/URP/MeshRendererer.hpp>
+#include <RoxEngine/core/base/Logger.hpp>
+#include <RoxEngine/core/renderer/Mesh.hpp>
+#include <RoxEngine/core/assets/AssimpDecoder.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
-#include <RoxEngine/filesystem/Filesystem.hpp>
+#include <RoxEngine/core/filesystem/Filesystem.hpp>
 #include <glm/gtx/matrix_decompose.hpp>
 #include <glm/gtc/type_ptr.hpp>
 

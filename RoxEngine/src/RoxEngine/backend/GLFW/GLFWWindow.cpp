@@ -1,9 +1,9 @@
-#include "RoxEngine/profiler/profiler.hpp"
 #include "alina/alina.hpp"
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <string>
-#include <RoxEngine/platforms/GLFW/GLFWWindow.hpp>
+#include <RoxEngine/backend/GLFW/GLFWWindow.hpp>
+#include <RoxEngine/core/profiler/profiler.hpp>
 #include <alina/opengl.hpp>
 #define GET_WINDOW ((GLFWwindow*)mWindow)
 

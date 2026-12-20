@@ -2,7 +2,7 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/async_logger.h>
-#include <RoxEngine/core/Logger.hpp>
+#include <RoxEngine/core/base/Logger.hpp>
 
 namespace RoxEngine::log
 {

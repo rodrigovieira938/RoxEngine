@@ -1,7 +1,7 @@
 #pragma once
-#include <RoxEngine/utils/Utils.hpp>
-#include <RoxEngine/core/Window.hpp>
-#include <RoxEngine/core/Logger.hpp>
+#include <RoxEngine/core/base/Utils.hpp>
+#include <RoxEngine/core/window/Window.hpp>
+#include <RoxEngine/core/base/Logger.hpp>
 namespace RoxEngine {
     class RenderingPipeline;
     class Game {

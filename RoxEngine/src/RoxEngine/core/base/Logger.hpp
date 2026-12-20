@@ -1,6 +1,6 @@
 #pragma once
 #include <format>
-#include <RoxEngine/utils/Utils.hpp>
+#include <RoxEngine/core/base/Utils.hpp>
 namespace spdlog {
 	class logger;
 }

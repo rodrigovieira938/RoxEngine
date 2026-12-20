@@ -1,8 +1,8 @@
-#include "RoxEngine/core/Logger.hpp"
 #include "flecs.h"
 #include "imgui.h"
 #include <RoxEngine/ecs/ecs.hpp>
-#include <RoxEngine/imgui/imgui.hpp>
+#include <RoxEngine/ui/imgui.hpp>
+#include <RoxEngine/core/base/Logger.hpp>
 #include <cstdint>
 #include <format>
 

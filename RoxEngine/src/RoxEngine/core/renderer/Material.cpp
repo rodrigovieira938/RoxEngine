@@ -1,13 +1,13 @@
 #include "alina/alina.hpp"
 #include "glm/fwd.hpp"
 #include "glm/matrix.hpp"
-#include <RoxEngine/renderer/Material.hpp>
+#include <RoxEngine/core/renderer/Material.hpp>
 #include <format>
 #include <functional>
 #include <unordered_map>
-#include <RoxEngine/core/Logger.hpp>
-#include <RoxEngine/core/Engine.hpp>
-#include <RoxEngine/renderer/RendereringPipeline.hpp>
+#include <RoxEngine/core/base/Logger.hpp>
+#include <RoxEngine/core/app/Engine.hpp>
+#include <RoxEngine/core/renderer/RendereringPipeline.hpp>
 
 namespace RoxEngine {
     Material::Material(LoadedMaterial& loadedMaterial, const std::string& variant) 

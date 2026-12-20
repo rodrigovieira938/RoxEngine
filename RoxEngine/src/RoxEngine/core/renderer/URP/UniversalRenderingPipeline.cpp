@@ -1,8 +1,8 @@
-#include "RoxEngine/renderer/Material.hpp"
-#include "RoxEngine/renderer/Transform.hpp"
+#include <RoxEngine/core/renderer/Material.hpp>
+#include <RoxEngine/core/renderer/Transform.hpp>
 #include "alina/alina.hpp"
-#include <RoxEngine/renderer/URP/UniversalRenderingPipeline.hpp>
-#include <RoxEngine/core/Logger.hpp>
+#include <RoxEngine/core/renderer/URP/UniversalRenderingPipeline.hpp>
+#include <RoxEngine/core/base/Logger.hpp>
 #include <alina/opengl.hpp>
 #include <cstring>
 

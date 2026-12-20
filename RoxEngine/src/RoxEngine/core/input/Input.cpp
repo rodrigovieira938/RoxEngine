@@ -1,12 +1,12 @@
-#include "RoxEngine/input/Input.hpp"
+#include <RoxEngine/backend/GLFW/GLFWWindow.hpp>
+#include <RoxEngine/core/input/Input.hpp>
 #include <glad/gl.h>
 #include <cstring>
 #include <vector>
 #include <backends/imgui_impl_glfw.h>
-#include "GLFW/glfw3.h"
+#include <GLFW/glfw3.h>
 #include <memory>
-#include <RoxEngine/platforms/GLFW/GLFWWindow.hpp>
-#include <RoxEngine/core/Engine.hpp>
+#include <RoxEngine/core/app/Engine.hpp>
 namespace RoxEngine
 {
     namespace Utils

@@ -1,7 +1,7 @@
 #pragma once
-#include <RoxEngine/renderer/Material.hpp>
-#include <RoxEngine/renderer/Mesh.hpp>
-#include <RoxEngine/renderer/Transform.hpp>
+#include <RoxEngine/core/renderer/Material.hpp>
+#include <RoxEngine/core/renderer/Mesh.hpp>
+#include <RoxEngine/core/renderer/Transform.hpp>
 #include <optional>
 
 namespace RoxEngine {
