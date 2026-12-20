@@ -224,5 +224,17 @@ int main(int, char**) {
         std::filesystem::current_path(SANDBOX_DEBUG_PWD);
     #endif
 
+    #if defined(ROXENGINE_SLANG_GLSLANG_DIR)
+        MaterialCompiler::setDownstreamCompilerPath(
+            SLANG_PASS_THROUGH_GLSLANG,
+            ROXENGINE_SLANG_GLSLANG_DIR);
+    #endif
+
+    #if defined(ROXENGINE_SPIRV_OPT_DIR)
+        MaterialCompiler::setDownstreamCompilerPath(
+            SLANG_PASS_THROUGH_SPIRV_OPT,
+            ROXENGINE_SPIRV_OPT_DIR);
+    #endif
+
     return Engine::Get()->Run(CreateGame());
 }
