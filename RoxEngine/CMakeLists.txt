@@ -6,5 +6,6 @@ add_subdirectory(src/RoxEngine/core)
 add_subdirectory(src/RoxEngine/ecs)
 add_subdirectory(src/RoxEngine/renderer-pipeline)
 add_subdirectory(src/RoxEngine/ui)
+add_subdirectory(src/RoxEngine/shader)
 
 add_subdirectory(src/RoxEngine/runtime)

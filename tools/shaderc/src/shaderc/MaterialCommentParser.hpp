@@ -181,7 +181,7 @@ namespace detail
     // everything after it, trimmed (internal whitespace kept intact).
     // Returns false if `s` is empty/all-whitespace. Used to pull the
     // "macro"/"type" kind keyword off the front of a @permutation value.
-    inline bool splitFirstToken(const std::string& s, std::string& first, std::string& rest)
+    inline bool splitAtFirstWhitespace(const std::string& s, std::string& first, std::string& rest)
     {
         std::string t = trim(s);
         if (t.empty()) return false;
@@ -333,7 +333,7 @@ namespace detail
         std::string value = trim(rawValue);
 
         std::string firstToken, afterFirstToken;
-        if (splitFirstToken(value, firstToken, afterFirstToken) && firstToken == "type")
+        if (splitAtFirstWhitespace(value, firstToken, afterFirstToken) && firstToken == "type")
         {
             def.kind = PermutationKind::Type;
             value = afterFirstToken;

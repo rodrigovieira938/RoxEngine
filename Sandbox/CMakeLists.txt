@@ -3,7 +3,7 @@ file(GLOB_RECURSE sandbox_src
 )
 
 add_executable(sandbox ${sandbox_src})
-target_link_libraries(sandbox PRIVATE roxengine-runtime)
+target_link_libraries(sandbox PRIVATE roxengine-runtime roxengine-shader)
 
 if(TARGET slang-glslang)
     add_dependencies(sandbox slang-glslang)
