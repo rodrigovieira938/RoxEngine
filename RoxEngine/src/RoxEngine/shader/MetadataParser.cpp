@@ -245,7 +245,7 @@ namespace RoxEngine::shader::MetadataParser {
                 else
                 {
                     res.errors.push_back({lineNumber, std::string(directive),
-                        std::format("invalid value '{}'for @blend (expected: opaque, alpha_blend, additive, multiply, premultiplied", value)});
+                        std::format("invalid value '{}' for @blend (expected: opaque, alpha_blend, additive, multiply, premultiplied", value)});
                 }
             } else if (directive == "cull") {
                 CullMode mode;
@@ -303,8 +303,7 @@ namespace RoxEngine::shader::MetadataParser {
                     std::string_view macroName, afterColon;
                     utils::splitOnce(def.name, ':', macroName, afterColon);
                     res.errors.push_back({lineNumber, std::string(directive),
-                        std::format("unexpected ':' in macro permutation '{}' ", 
-                            "- did you mean '@permutation type {} : ",
+                        std::format("unexpected ':' in macro permutation '{}' - did you mean '@permutation type {} : ",
                             macroName, macroName, afterColon)
                         });
                 }
