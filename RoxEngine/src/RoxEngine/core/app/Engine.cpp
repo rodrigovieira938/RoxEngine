@@ -16,7 +16,8 @@ namespace RoxEngine {
         PROFILER_BEGIN_SESSION("RoxEngine");
         if(!glfwInit()) return 1;
         mWindow = CreateRef<GLFW::Window>();
-        ImGuiLayer::Init();
+        GLFWwindow* nativeWindow = static_cast<GLFWwindow*>(std::static_pointer_cast<GLFW::Window>(mWindow)->mWindow);
+        ImGuiLayer::Init(nativeWindow);
         Input::Init();
         game->Init();
         while(mWindow->IsOpen()) {
@@ -27,8 +28,8 @@ namespace RoxEngine {
             ImGuiLayer::NewFrame();
             game->Render();
             DrawDebugInfo();
-            ImGuiLayer::Render();
-            glfwSwapBuffers(static_cast<GLFWwindow*>(std::static_pointer_cast<GLFW::Window>(mWindow)->mWindow));
+            ImGuiLayer::Render(nativeWindow);
+            glfwSwapBuffers(nativeWindow);
         }
         game.reset();
         Input::Shutdown();

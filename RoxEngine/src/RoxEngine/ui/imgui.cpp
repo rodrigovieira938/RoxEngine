@@ -1,14 +1,11 @@
-#include <RoxEngine/backend/GLFW/GLFWWindow.hpp>
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <backends/imgui_impl_opengl3.cpp>
 #include <backends/imgui_impl_glfw.cpp>
 #include <misc/cpp/imgui_stdlib.cpp>
-#include <memory>
 #include <RoxEngine/ui/imgui.hpp>
-#include <RoxEngine/core/app/Engine.hpp>
 
 namespace RoxEngine {
-    void ImGuiLayer::Init() {
+    void ImGuiLayer::Init(GLFWwindow* window) {
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
         ImGuiIO& io = ImGui::GetIO();
@@ -34,7 +31,9 @@ namespace RoxEngine {
             const char* glsl_version = "#version 130";
         #endif
 
-        ImGui_ImplGlfw_InitForOpenGL((GLFWwindow*)std::static_pointer_cast<GLFW::Window>(Engine::Get()->GetWindow())->mWindow, false);
+        // The UI layer receives the native window instead of reaching back into Engine.
+        // This removes the core -> UI -> core include/dependency cycle.
+        ImGui_ImplGlfw_InitForOpenGL(window, false);
         bool a = ImGui_ImplOpenGL3_Init(glsl_version);
     }
     void ImGuiLayer::NewFrame() {
@@ -42,10 +41,10 @@ namespace RoxEngine {
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
     }
-    void ImGuiLayer::Render() {
+    void ImGuiLayer::Render(GLFWwindow* window) {
         ImGui::Render();
         int display_w, display_h;
-        glfwGetFramebufferSize((GLFWwindow*)std::static_pointer_cast<GLFW::Window>(Engine::Get()->GetWindow())->mWindow, &display_w, &display_h);
+        glfwGetFramebufferSize(window, &display_w, &display_h);
         glViewport(0, 0, display_w, display_h);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)

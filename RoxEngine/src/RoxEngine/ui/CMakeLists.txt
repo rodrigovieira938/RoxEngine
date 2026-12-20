@@ -3,5 +3,6 @@ file(GLOB_RECURSE src
 )
 add_library(roxengine-ui STATIC ${src})
 target_link_libraries(roxengine-ui PUBLIC roxengine-base alina imgui-lib)
-#TODO: remove this depedency
-target_link_libraries(roxengine-ui PRIVATE glfw)
+# The UI implementation calls GLFW functions, so express that dependency directly.
+# Keeping it separate from roxengine-core prevents a core/UI static-library cycle.
+target_link_libraries(roxengine-ui PUBLIC glfw)
