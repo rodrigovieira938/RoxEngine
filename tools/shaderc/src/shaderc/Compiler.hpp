@@ -60,6 +60,17 @@ struct CompileResult
 class MaterialCompiler
 {
 public:
+    static bool setDownstreamCompilerPath(SlangPassThrough passThrough, const char* path)
+    {
+        if(sGlobalSession == nullptr) {
+            if(SLANG_FAILED(slang::createGlobalSession(sGlobalSession.writeRef())))
+                return false;
+        }
+
+        sGlobalSession->setDownstreamCompilerPath(passThrough, path);
+        return true;
+    }
+
     MaterialCompiler(std::vector<SlangCompileTarget> targets,
                       std::vector<PermutationChoice> macroChoices = {},
                       std::vector<std::string> searchPaths = {})
@@ -335,7 +346,7 @@ private:
         if (!text.empty()) out += text;
     }
 
-    Slang::ComPtr<slang::IGlobalSession> sGlobalSession = nullptr;
+    inline static Slang::ComPtr<slang::IGlobalSession> sGlobalSession = nullptr;
     Slang::ComPtr<slang::ISession> mSession;
     std::vector<SlangCompileTarget> mTargets;
     std::vector<PermutationChoice> mMacroChoices;
