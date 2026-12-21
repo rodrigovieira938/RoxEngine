@@ -5,6 +5,7 @@
 #include <slang.h>
 #include <fstream>
 #include <cstring>
+#include <filesystem>
 #include <unordered_map>
 
 #define GET_SESSION ((slang::ISession*)mSession)
@@ -75,6 +76,15 @@ namespace RoxEngine::shader {
         sessionDesc.targets = &target;
         sessionDesc.targetCount = 1;
         sessionDesc.defaultMatrixLayoutMode = SLANG_MATRIX_LAYOUT_COLUMN_MAJOR;
+
+        //allow relative paths
+        std::string shaderDirectory = std::filesystem::path(mPath).parent_path().generic_string();
+        if (shaderDirectory.empty())
+            shaderDirectory = ".";
+        const char* searchPaths[] = { shaderDirectory.c_str() };
+        sessionDesc.searchPaths = searchPaths;
+        sessionDesc.searchPathCount = 1;
+
         std::vector<slang::PreprocessorMacroDesc> macroDescs;
         macroDescs.reserve(mMacroChoices.size());
         for (const PermutationChoice& choice : mMacroChoices)
