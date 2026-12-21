@@ -55,9 +55,9 @@ namespace RoxEngine::shader {
                 std::string name;
                 uint32_t size = 0;
                 uint32_t offset = 0;
-                std::vector<FieldInfo> fields;
+                std::vector<FieldInfo> fields = {};
                 //Either a scalar shape or a struct index
-                std::variant<ScalarShape, uint32_t> type;
+                std::variant<ScalarShape, uint32_t> type = (uint32_t)-1;
                 //TODO: multidimensional arrays
                 uint32_t arrayCount = 0;
                 uint32_t arrayStride = 0;
