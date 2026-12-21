@@ -99,6 +99,7 @@ namespace RoxEngine::shader {
             utils::appendDiagnostics(mDiagnostics, compositeDiagnostics);
             return false;
         }
+        utils::appendDiagnostics(mDiagnostics, compositeDiagnostics);
         Slang::ComPtr<slang::IComponentType> linked;
         Slang::ComPtr<slang::IBlob> linkDiagnostics;
         if (SLANG_FAILED(composite->link(linked.writeRef(), linkDiagnostics.writeRef())))
@@ -106,6 +107,7 @@ namespace RoxEngine::shader {
             utils::appendDiagnostics(mDiagnostics, linkDiagnostics);
             return false;
         }
+        utils::appendDiagnostics(mDiagnostics, linkDiagnostics);
 
         slang::IComponentType* compiledProgram = linked;
 
@@ -142,6 +144,7 @@ namespace RoxEngine::shader {
                 utils::appendDiagnostics(mDiagnostics, specializeDiagnostics);
                 return false;
             }
+            utils::appendDiagnostics(mDiagnostics, specializeDiagnostics);
             compiledProgram = specialized;
         }
         slang::IBlob* code;
@@ -151,7 +154,6 @@ namespace RoxEngine::shader {
         if(SLANG_FAILED(codeResult)) {
             return false;
         }
-
 
         compiledProgram->AddRef(); //Add the ref for this class
         mCompiledProgram = (void*)compiledProgram;
