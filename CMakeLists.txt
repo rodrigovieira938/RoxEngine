@@ -70,7 +70,7 @@ set(SPDLOG_USE_STD_FORMAT 1)
 set(ALINA_BUILD_EXAMPLES OFF)
 fetch_git_deps(
     https://github.com/glfw/glfw.git          3.4
-    https://github.com/g-truc/glm             1.0.1
+    https://github.com/g-truc/glm             1.0.3
     https://github.com/SanderMertens/flecs    v4.1.0
     https://github.com/shader-slang/slang     v2026.5.2
     https://github.com/ocornut/imgui          origin/docking
