@@ -1,9 +1,12 @@
+#include <RoxEngine/core/base/Result.hpp>
 #include <RoxEngine/shader/MetadataParser.hpp>
 #include <RoxEngine/shader/VariantCompiler.hpp>
 #include <slang-com-ptr.h>
 #include <slang.h>
+#include <fstream>
 
 #define GET_SESSION ((slang::ISession*)mSession)
+#define GET_COMPILED_PROGRAM ((slang::IComponentType*)mCompiledProgram)
 
 namespace RoxEngine::shader {
     namespace utils {
@@ -13,11 +16,41 @@ namespace RoxEngine::shader {
             return std::string(static_cast<const char*>(blob->getBufferPointer()),
                                 blob->getBufferSize());
         }
+        std::vector<uint8_t> blobToByteVec(slang::IBlob* blob)
+        {
+            if(!blob) return {};
+            return std::vector<uint8_t>((uint8_t*)blob->getBufferPointer(), ((uint8_t*)blob->getBufferPointer())+blob->getBufferSize());
+        }
         void appendDiagnostics(std::string& out, slang::IBlob* diagnostics)
         {
             if (!diagnostics) return;
             std::string text = blobToString(diagnostics);
             if (!text.empty()) out += text;
+        }
+        Stage convertSlangStage(SlangStage stage) {
+            switch(stage) {
+            case SLANG_STAGE_VERTEX:
+                return Stage::Vertex;
+            case SLANG_STAGE_FRAGMENT:
+                return Stage::Fragment;
+            case SLANG_STAGE_NONE:
+            case SLANG_STAGE_HULL:
+            case SLANG_STAGE_DOMAIN:
+            case SLANG_STAGE_GEOMETRY:
+            case SLANG_STAGE_COMPUTE:
+            case SLANG_STAGE_RAY_GENERATION:
+            case SLANG_STAGE_INTERSECTION:
+            case SLANG_STAGE_ANY_HIT:
+            case SLANG_STAGE_CLOSEST_HIT:
+            case SLANG_STAGE_MISS:
+            case SLANG_STAGE_CALLABLE:
+            case SLANG_STAGE_MESH:
+            case SLANG_STAGE_AMPLIFICATION:
+            case SLANG_STAGE_DISPATCH:
+            case SLANG_STAGE_COUNT:
+                return Stage::Unknowed;
+              break;
+            }
         }
     }
     static Slang::ComPtr<slang::IGlobalSession> sGlobalSession = nullptr;
@@ -57,12 +90,16 @@ namespace RoxEngine::shader {
             mInitError = "failed to create Slang session";
         }
     }
-    bool VariantCompiler::Compile() {
+    VariantCompiler::~VariantCompiler() {
+        GET_SESSION->Release();
+        GET_COMPILED_PROGRAM->Release();
+    }
+    Result<ShaderError, ShaderProgram> VariantCompiler::Compile() {
         Slang::ComPtr<slang::IBlob> loadDiagnostics;
         slang::IModule* module = GET_SESSION->loadModuleFromSourceString(mMetadata.name.c_str(), mPath.c_str(), mSource.c_str(), loadDiagnostics.writeRef());
         utils::appendDiagnostics(mDiagnostics, loadDiagnostics);
         if(!module) {
-            return false;
+            return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
         }
 
         std::vector<Slang::ComPtr<slang::IEntryPoint>> entryPoints;
@@ -73,14 +110,13 @@ namespace RoxEngine::shader {
             Slang::ComPtr<slang::IEntryPoint> entryPoint;
             if (SLANG_FAILED(module->getDefinedEntryPoint(i, entryPoint.writeRef())))
                 continue;
-
             entryPoints.push_back(std::move(entryPoint));
         }
 
         if (entryPoints.empty())
         {
             mDiagnostics += "no [shader(\"...\")] entry points found in " + mPath + "\n";
-            return false;
+            return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
         }
         
         std::vector<slang::IComponentType*> components;
@@ -97,7 +133,7 @@ namespace RoxEngine::shader {
                 compositeDiagnostics.writeRef())))
         {
             utils::appendDiagnostics(mDiagnostics, compositeDiagnostics);
-            return false;
+            return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
         }
         utils::appendDiagnostics(mDiagnostics, compositeDiagnostics);
         Slang::ComPtr<slang::IComponentType> linked;
@@ -105,7 +141,7 @@ namespace RoxEngine::shader {
         if (SLANG_FAILED(composite->link(linked.writeRef(), linkDiagnostics.writeRef())))
         {
             utils::appendDiagnostics(mDiagnostics, linkDiagnostics);
-            return false;
+            return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
         }
         utils::appendDiagnostics(mDiagnostics, linkDiagnostics);
 
@@ -118,7 +154,7 @@ namespace RoxEngine::shader {
             {
                 mDiagnostics += "could not get program layout to resolve "
                                        "type permutation arguments for " + mPath + "\n";
-                return false;
+                return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
             }
             std::vector<slang::SpecializationArg> specArgs;
             specArgs.reserve(mTypeChoices.size());
@@ -129,7 +165,7 @@ namespace RoxEngine::shader {
                 {
                     mDiagnostics += "unknown type '" + choice.value +
                         "' for type permutation '" + choice.name + "' in " + mPath + "\n";
-                    return false;
+                    return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
                 }
                 specArgs.push_back(slang::SpecializationArg::fromType(type));
             }
@@ -142,21 +178,45 @@ namespace RoxEngine::shader {
                     specializeDiagnostics.writeRef())))
             {
                 utils::appendDiagnostics(mDiagnostics, specializeDiagnostics);
-                return false;
+                return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
             }
             utils::appendDiagnostics(mDiagnostics, specializeDiagnostics);
             compiledProgram = specialized;
         }
-        slang::IBlob* code;
-        slang::IBlob* codeDiagnostics;
-        SlangResult codeResult = compiledProgram->getTargetCode(0, &code, &codeDiagnostics);
+        Slang::ComPtr<slang::IBlob> code;
+        Slang::ComPtr<slang::IBlob> codeDiagnostics;
+        SlangResult codeResult = compiledProgram->getTargetCode(0, code.writeRef(), codeDiagnostics.writeRef());
         utils::appendDiagnostics(mDiagnostics, codeDiagnostics);
         if(SLANG_FAILED(codeResult)) {
-            return false;
+            return Result<ShaderError, ShaderProgram>(ShaderError(mDiagnostics));
         }
 
-        compiledProgram->AddRef(); //Add the ref for this class
+        std::vector<EntryPointInfo> entryPointInfos;
+        auto layout = compiledProgram->getLayout();
+        entryPointInfos.reserve(layout->getEntryPointCount());
+        for(int i = 0; i < layout->getEntryPointCount(); i++) {
+            auto ep = layout->getEntryPointByIndex(i);
+            EntryPointInfo info;
+            info.name = ep->getName();
+            info.stage = utils::convertSlangStage(ep->getStage());
+            entryPointInfos.push_back(info);
+        }
         mCompiledProgram = (void*)compiledProgram;
-        return true;
+
+        ShaderProgram program;
+        program.target = Target::SPIRV;
+        program.code = utils::blobToByteVec(code);
+        program.entryPoints = entryPointInfos;
+        compiledProgram->AddRef(); //Add the ref for this class
+        
+        return extractReflection(program);
+    }
+    Result<ShaderError, ShaderProgram> VariantCompiler::extractReflection(ShaderProgram& out_program) {
+        slang::IComponentType* program = (slang::IComponentType*)mCompiledProgram;
+        auto layout = program->getLayout();
+        //TODO: extract reflection
+
+        out_program.warnings = mDiagnostics;
+        return Result<ShaderError, ShaderProgram>(out_program);
     }
 }

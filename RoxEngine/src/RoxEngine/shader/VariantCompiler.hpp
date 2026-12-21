@@ -1,5 +1,7 @@
 #pragma once
 
+#include <RoxEngine/core/base/Errors.hpp>
+#include <RoxEngine/core/base/Result.hpp>
 #include <RoxEngine/shader/MetadataParser.hpp>
 #include <cstdint>
 #include <optional>
@@ -81,15 +83,13 @@ namespace RoxEngine::shader {
     //TODO: add support for compute shaders
     enum class Stage {
         Vertex,
-        Shader
+        Fragment,
+        Unknowed
     };
     struct EntryPointInfo
     {
         Stage stage;
-        //name as in spirv
         std::string name;
-        //name as in the shader
-        std::string semantic_name;
     };
     struct ShaderProgram
     {
@@ -99,16 +99,26 @@ namespace RoxEngine::shader {
         Reflection reflection;
         std::string warnings;
     };
+    class ShaderError : IError{
+    public:
+        ShaderError(std::string diag) : mDiagnostics(diag) {}
+        std::string_view GetError() {return mDiagnostics;}    
+    private:
+        std::string mDiagnostics;
+    };
     //TODO: maybe add targets
     class VariantCompiler {
     public:
         VariantCompiler(Metadata metadata, const std::string& source, const std::string& path, const std::vector<PermutationChoice>& typeChoices = {}, const std::vector<PermutationChoice>& macroChoices = {});
-        bool Compile();
+        ~VariantCompiler();
+        Result<ShaderError, ShaderProgram> Compile();
         bool IsOk() {
             return mInitError.empty();
         }
         const std::string& initError() const { return mInitError; }
     private:
+        Result<ShaderError, ShaderProgram> extractReflection(ShaderProgram&);
+
         Metadata mMetadata;
         const std::string& mSource;
         const std::string& mPath;
