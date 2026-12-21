@@ -10,51 +10,45 @@
 #include <RoxEngine/core/renderer/RendereringPipeline.hpp>
 
 namespace RoxEngine {
-    Material::Material(LoadedMaterial& loadedMaterial, const std::string& variant) 
+    Material::Material(const ShaderProgram& program, const std::string& vertexMain, const std::string& fragmentMain) 
+        : mShaderProgram(program)
     {
-        auto& loadedVariant = loadedMaterial.getVariantByName(variant);
-        
-        auto& target = loadedMaterial.getTargetByFormat(loadedVariant, SLANG_SPIRV);
-
-        mResources = target.reflection;
-
-        auto& vertex_code = target.entryPoints[0].code;
-        auto& fragment_code = target.entryPoints[1].code;
         mDevice = Engine::Get()->GetWindow()->GetDevice().get();
-        mVertexShader = mDevice->createShader(alina::ShaderType::VERTEX, vertex_code.data(), vertex_code.size());
-        mFragmentShader = mDevice->createShader(alina::ShaderType::FRAGMENT, fragment_code.data(), fragment_code.size()); 
+        mVertexShader = mDevice->createShader(alina::ShaderType::VERTEX, program.code.data(), program.code.size(), vertexMain);
+        mFragmentShader = mDevice->createShader(alina::ShaderType::FRAGMENT, program.code.data(), program.code.size(), fragmentMain); 
 
         auto cmd = mDevice->createCommandList();
         cmd->begin();
-        for(auto& resource : mResources) {
+        for(auto& resource : mShaderProgram.reflection.resources) {
             switch(resource.kind) {
-            case ResourceKind::ConstantBuffer: {
-                if(resource.sharedName.size() > 0) {
+            case Reflection::ResourceInfo::UniformBuffer:
+                if(resource.sharedName.length() > 0) {
                     mShaderResources.uboBinding.push_back(
                         alina::UniformBufferBinding()
-                            .setBuffer(Engine::Get()->GetRenderingPipeline()->GetSharedUbo(resource))
-                            .setSet(resource.bindingSpace)
-                            .setBinding(resource.bindingIndex)
+                            .setBuffer(Engine::Get()->GetRenderingPipeline()->GetSharedUbo(
+                                resource,
+                                mShaderProgram.reflection.structs[resource.layoutIndex.value()]
+                                ))
+                            .setSet(resource.set)
+                            .setBinding(resource.binding)
                     );
-                } else {
+                } else if(resource.layoutIndex.has_value()){
                     auto ubo = mDevice->createBuffer(alina::BufferDesc().setType(alina::BufferType::UNIFORM));
-                    cmd->writeBuffer(ubo, nullptr, resource.layout->size, 0);
-                    mUbos.push_back(Ubo{ubo, resource.bindingIndex, resource.bindingSpace});
+                    cmd->writeBuffer(ubo, nullptr, mShaderProgram.reflection.structs[resource.layoutIndex.value()].size, 0);
+                    mUbos.push_back(Ubo{ubo, resource.binding, resource.set});
                     mShaderResources.uboBinding.push_back(
                         alina::UniformBufferBinding()
                             .setBuffer(ubo)
-                            .setSet(resource.bindingSpace)
-                            .setBinding(resource.bindingIndex)
+                            .setSet(resource.set)
+                            .setBinding(resource.binding)
                     );
                 }
+            break;
+            case Reflection::ResourceInfo::StorageBuffer:
+            case Reflection::ResourceInfo::Texture:
+            case Reflection::ResourceInfo::Sampler:
+                log::fatal("Unhandled resource kind at Material.cpp");
                 break;
-            }
-            case ResourceKind::StructuredBuffer:
-            case ResourceKind::Texture:
-            case ResourceKind::Sampler:
-            case ResourceKind::Other:
-                log::fatal("Unhandled kind at Material.cpp 35");
-              break;
             }
         }
         cmd->end();
@@ -69,73 +63,6 @@ namespace RoxEngine {
         inputlayout_desc.resize(1);
         inputlayout_desc[0] = alina::VertexAttributeDesc().setFormat(alina::VertexAttributeFormat::Float).setArraySize(3).setStride(sizeof(float)*3);
         
-        /*inputlayout_desc.reserve(mModuleReflection->vertex_inputs.size());
-        for(auto& vertex_input : mModuleReflection->vertex_inputs) {
-            uint32_t arraySize, format_size = sizeof(float);
-            auto format = alina::VertexAttributeFormat::Float;
-            switch(vertex_input) {
-                case ShaderReflection::VertexBindingPoint::POSITION:
-                case ShaderReflection::VertexBindingPoint::NORMAL:
-                    arraySize = 3;
-                    break;
-                case ShaderReflection::VertexBindingPoint::UV0:
-                    arraySize = 2;
-                    break;
-                case ShaderReflection::VertexBindingPoint::UV1:
-                case ShaderReflection::VertexBindingPoint::TANGENT:
-                case ShaderReflection::VertexBindingPoint::BITANGENT:
-                case ShaderReflection::VertexBindingPoint::COLOR0:
-                    throw std::runtime_error(std::format("TODO: support {} vertex binding point!", vertex_input.getName()));
-            }
-            inputlayout_desc.emplace_back(alina::VertexAttributeDesc().setFormat(format).setArraySize(arraySize).setStride(format_size*arraySize));
-        }
-        if(mModuleReflection->instance_data.has_value()) {
-                static std::function<void(const ShaderReflection::Type *type)> addAttrs;
-                addAttrs = [&](const ShaderReflection::Type *type){
-                    //TODO: use frozen unordered_map
-                    static std::unordered_map<std::string_view, alina::VertexAttributeFormat> typeNameToFormat = {
-                        {"float", alina::VertexAttributeFormat::Float},
-                        {"int", alina::VertexAttributeFormat::Int}
-                    };
-                    const ShaderReflection::Type* innerType = type;
-                    
-                    if(type->kind != ShaderReflection::Type::Scalar) {
-                        while(innerType->innerType != nullptr) {
-                            innerType = innerType->innerType;
-                        }
-                    }
-                    if(!typeNameToFormat.contains(innerType->name)) {
-                        throw std::runtime_error(std::format("Unknowed scalar type {}", innerType->name));
-                    }
-                    alina::VertexAttributeFormat format = typeNameToFormat.at(innerType->name);
-
-                    if(type->kind == ShaderReflection::Type::Struct)
-                        //InstanceData doesnt support structs, so they should be flattened down
-                        throw std::runtime_error("");
-                    
-                    uint32_t arraySize = 1;
-                    switch (type->kind) {
-                    case ShaderReflection::Type::Scalar:
-                        break;
-                    case ShaderReflection::Type::Vector:
-                    case ShaderReflection::Type::Array:
-                        arraySize = type->rowCount;
-                        break;
-                    case ShaderReflection::Type::Matrix:
-                        arraySize = type->rowCount * type->colCount;
-                        break;
-                    case ShaderReflection::Type::Struct:
-                    case ShaderReflection::Type::Unknown:
-                        throw std::runtime_error(""); //Unexpected state
-                      break;
-                    }
-                    inputlayout_desc.push_back(alina::VertexAttributeDesc().setFormat(format)
-                        .setBufferIndex(mModuleReflection->vertex_inputs.size())
-                        .setArraySize(arraySize).setStride(type->size)
-                        .setInstanced(true));
-                };
-            addAttrs(mModuleReflection->instance_data->type);
-        }*/
         auto pipeline_desc = alina::GraphicsPipelineDesc()
             .setVertexShader(mVertexShader)
             .setFragmentShader(mFragmentShader)
@@ -236,8 +163,8 @@ namespace RoxEngine {
         if (it->kind != PathElementKind::Field)
             return std::nullopt;
 
-        const ReflectedResource* resource = nullptr;
-        for (auto& r : mResources)
+        const Reflection::ResourceInfo* resource = nullptr;
+        for (const auto& r : mShaderProgram.reflection.resources)
         {
             if (r.name == it->name)
             {
@@ -248,13 +175,14 @@ namespace RoxEngine {
         //Fallback for unnamed resources
         if (!resource)
         {
-            for (auto& r : mResources)
+            for (const auto& r : mShaderProgram.reflection.resources)
             {
-                if (!r.name.empty() || !r.layout)
+                if (!r.name.empty() || !r.layoutIndex.has_value())
                     continue;
 
+                const auto& layout = mShaderProgram.reflection.structs[r.layoutIndex.value()];
                 bool hasField = false;
-                for (auto& f : r.layout->fields)
+                for (const auto& f : layout.fields)
                 {
                     if (f.name == it->name)
                     {
@@ -280,7 +208,7 @@ namespace RoxEngine {
         result.resource = resource;
 
         // Resources with no layout (Texture, Sampler, ...) can't be descended into.
-        if (!resource->layout)
+        if (!resource->layoutIndex.has_value())
         {
             if (it != path.elements.end())
                 return std::nullopt;
@@ -288,7 +216,8 @@ namespace RoxEngine {
             return result;
         }
 
-        const StructInfo* currentStruct = resource->layout.get();
+        const Reflection::StructLayout* currentStruct =
+            &mShaderProgram.reflection.structs[resource->layoutIndex.value()];
 
         while (it != path.elements.end())
         {
@@ -296,7 +225,7 @@ namespace RoxEngine {
             if (it->kind != PathElementKind::Field || !currentStruct)
                 return std::nullopt;
 
-            const FieldNode* field = nullptr;
+            const Reflection::StructLayout::FieldInfo* field = nullptr;
             for (auto& f : currentStruct->fields)
             {
                 if (f.name == it->name)
@@ -316,20 +245,20 @@ namespace RoxEngine {
 
             ++it;
 
-            if (auto* scalar = std::get_if<ScalarInfo>(&field->data))
+            if (auto* scalar = std::get_if<Reflection::ScalarShape>(&field->type))
             {
                 result.scalar = scalar;
 
                 // Optional trailing index into this field, if it's an array.
                 if (it != path.elements.end() && it->kind == PathElementKind::Index)
                 {
-                    if (scalar->arrayElementCount == 0)
+                    if (field->arrayCount == 0)
                         return std::nullopt; // not an array
 
-                    if (it->index >= scalar->arrayElementCount)
+                    if (it->index >= field->arrayCount)
                         return std::nullopt; // out of bounds
 
-                    result.offset += static_cast<size_t>(it->index) * scalar->arrayStride;
+                    result.offset += static_cast<size_t>(it->index) * field->arrayStride;
 
                     ++it;
 
@@ -342,8 +271,10 @@ namespace RoxEngine {
             else
             {
                 // Nested struct.
-                auto& nested = std::get<std::shared_ptr<StructInfo>>(field->data);
-                currentStruct = nested.get();
+                auto* nested = std::get_if<uint32_t>(&field->type);
+                if (!nested || *nested >= mShaderProgram.reflection.structs.size())
+                    return std::nullopt;
+                currentStruct = &mShaderProgram.reflection.structs[*nested];
 
                 // Array-of-struct isn't implemented yet, matching parsePath's
                 // 1D-array limitation and the known gap in the extractor.
@@ -354,7 +285,7 @@ namespace RoxEngine {
 
         return result;
     }
-    bool Material::Set(std::string_view path, std::string_view type, const void* data, size_t size) {
+    bool Material::Set(std::string_view path, const void* data, size_t size) {
         auto paths = parsePath(path);
         if(!paths.has_value())
             return false;
@@ -362,7 +293,7 @@ namespace RoxEngine {
         if(!lookupResult.has_value())
             return false;
         for(auto& ubo : mUbos) {
-            if(ubo.bindingIndex == lookupResult->resource->bindingIndex && ubo.bindingSpace == lookupResult->resource->bindingSpace) {
+            if(ubo.bindingIndex == lookupResult->resource->binding && ubo.bindingSpace == lookupResult->resource->set) {
                 auto cmd = mDevice->createCommandList();
                 cmd->begin();
                 cmd->writeBuffer(ubo.buffer, data, size, lookupResult->offset);

@@ -19,7 +19,6 @@
 #include <RoxEngine/core/renderer/Mesh.hpp>
 #include <RoxEngine/core/renderer/RendereringPipeline.hpp>
 #include <RoxEngine/core/renderer/ShaderReflection.hpp>
-#include <RoxEngine/core/renderer/slang/filesystem.hpp>
 #include <RoxEngine/core/renderer/Transform.hpp>
 #include <RoxEngine/renderer-pipeline/urp/MeshRendererer.hpp>
 #include <RoxEngine/renderer-pipeline/urp/UniversalRenderingPipeline.hpp>

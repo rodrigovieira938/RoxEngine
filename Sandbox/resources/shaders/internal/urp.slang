@@ -1,4 +1,4 @@
-import "res://shaders/internal/roxengine";
+import "./roxengine";
 
 namespace urp {
     [SharedUbo("RoxEngine.URP.Globals")]

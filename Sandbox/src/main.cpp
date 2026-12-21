@@ -1,5 +1,8 @@
 
+#include <RoxEngine/core/renderer/Material.hpp>
 #include <RoxEngine/runtime/RoxEngine.hpp>
+#include <RoxEngine/shader/MetadataParser.hpp>
+#include <RoxEngine/shader/VariantCompiler.hpp>
 #include <filesystem>
 #include <glm/gtx/string_cast.hpp>
 using namespace RoxEngine;
@@ -91,29 +94,18 @@ struct TestGame final : public Game {
         pipeline = CreateRef<UniversalRenderingPipeline>(Engine::Get()->GetWindow()->GetDevice());
         Engine::Get()->SetRenderingPipeline(pipeline.get());
         {
-            std::string shaderSource = FileSystem::ReadTextFile("res://shaders/basic.slang");
-            MaterialCompiler::sFilesystem = new SlangLayer::filesystem();
-            BatchCompiler compiler({SLANG_SPIRV}, {""});
-            BatchCompileResult result = compiler.compileSource("res://shaders/basic.slang", shaderSource);
+            //TODO: read the resources path
+            auto path = "./resources/shaders/basic.slang";
+            std::string shaderSource = FileSystem::ReadTextFile(path);
+            shader::VariantCompiler compiler(shader::Metadata{}, shaderSource, path);
+            auto shaderResult = compiler.Compile();
             
-            if(result.variants[0].diagnostics.size() > 0) {
-                log::error("Shader compilation failed: {}", result.variants[0].diagnostics);
+            if(shaderResult.IsError()) {
+                auto err = shaderResult.GetError();
+                log::error("Shader compilation failed: {}", err.GetError());
                 exit(1);
             }
-            
-            std::stringstream stream(std::ios::in | std::ios::out);
-            std::string error;
-            if(!writeMaterialBinary(stream, result, &error)) {
-                log::error("Failed to write material binary: {}", error);
-                exit(1);
-            }
-            LoadedMaterial loadedMaterial;
-            if(!readMaterialBinary(stream, loadedMaterial, &error)) {
-                log::error("Failed to read material binary: {}", error);
-                exit(1);
-            }
-            
-            material = Material(loadedMaterial, "default");
+            material = Material(shaderResult.GetValue(), "basic_vmain", "basic_fmain");
         }
 
         AssetManager::AssimpDecoder decoder;
@@ -121,7 +113,7 @@ struct TestGame final : public Game {
             decoder.CreateEntities(scene, &material.value());
         }
 
-        material->Set("color", glm::vec3(0.5,0.2,0.3));
+        material->Set("Uniforms.color", glm::vec3(0.5,0.2,0.3));
     }
     WorldTransform GetWorldTransform(Entity e) {
         // If entity has no transform, return identity
@@ -207,18 +199,6 @@ Scope<Game> CreateGame()
 int main(int, char**) {
     #ifdef SANDBOX_DEBUG_PWD
         std::filesystem::current_path(SANDBOX_DEBUG_PWD);
-    #endif
-
-    #if defined(ROXENGINE_SLANG_GLSLANG_DIR)
-        MaterialCompiler::setDownstreamCompilerPath(
-            SLANG_PASS_THROUGH_GLSLANG,
-            ROXENGINE_SLANG_GLSLANG_DIR);
-    #endif
-
-    #if defined(ROXENGINE_SPIRV_OPT_DIR)
-        MaterialCompiler::setDownstreamCompilerPath(
-            SLANG_PASS_THROUGH_SPIRV_OPT,
-            ROXENGINE_SPIRV_OPT_DIR);
     #endif
 
     return Engine::Get()->Run(CreateGame());

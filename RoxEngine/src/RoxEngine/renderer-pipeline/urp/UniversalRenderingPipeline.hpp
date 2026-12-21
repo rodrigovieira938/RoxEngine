@@ -12,7 +12,7 @@ namespace RoxEngine {
         void DrawMesh(RoxEngine::Mesh& mesh, RoxEngine::Material& material, std::optional<glm::mat4> transform = std::nullopt);
         void Begin(glm::mat4 viewMatrix = glm::mat4(1.0f), glm::mat4 projMatrix = glm::mat4(1.0f));
         void Render();
-        alina::Buffer GetSharedUbo(const ReflectedResource& resource);
+        alina::Buffer GetSharedUbo(const Reflection::ResourceInfo& resource,const Reflection::StructLayout& layout);
     private:
         struct Globals {
             glm::mat4 viewMatrix = glm::mat4(1.0f), projMatrix = glm::mat4(1.0f);
@@ -24,7 +24,8 @@ namespace RoxEngine {
 
         Globals mGlobals;
         alina::Buffer mGlobalsUbo = nullptr;
-        std::optional<ReflectedResource> mGlobalsUboReflection;
+        std::optional<Reflection::StructLayout> mGlobalsUboReflection;
+
 
         alina::Framebuffer mOutputFb;
 

@@ -497,7 +497,6 @@ namespace RoxEngine::shader {
             slang::TypeLayoutReflection* typeLayout = param->getTypeLayout();
             slang::TypeReflection::Kind kind = typeLayout->getKind();
             if (!isResourceKind(kind)) continue;
-
             builder.addResource(param->getName() ? param->getName() : "", typeLayout,
                                 param->getBindingSpace(), param->getBindingIndex(),
                                 kind == slang::TypeReflection::Kind::ConstantBuffer ? readSharedName(param) : std::string());

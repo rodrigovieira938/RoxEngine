@@ -63,12 +63,9 @@ namespace RoxEngine {
         if(mGlobalsUboReflection.has_value()) {
             glm::mat4 viewProj = mGlobals.projMatrix * mGlobals.viewMatrix;
             auto set = [&](const std::string_view& name, const auto& value){
-                for(auto& field : mGlobalsUboReflection->layout->fields) {
+                for(auto& field : mGlobalsUboReflection->fields) {
                     if(field.name == name) {
-                        if(auto scalar = std::get_if<ScalarInfo>(&field.data)) {
-                            mCmd->writeBuffer(mGlobalsUbo, &value, sizeof(value), field.offset);
-                            return;
-                        }
+                        mCmd->writeBuffer(mGlobalsUbo, &value, sizeof(value), field.offset);
                     }
                 }
             };
@@ -91,26 +88,24 @@ namespace RoxEngine {
         mCmd->beginRenderPass(alina::RenderPassDesc().setFramebuffer(mOutputFb).setAttachmentsLoadOp({alina::RenderPassLoadOp::CLEAR}).setAttachmentsClearColors({{0,0,0,0}}));
         mCmd->beginSubPass(alina::SubPassDesc().setAttachments({alina::SubPassAttachment::COLOR}));
     }
-    alina::Buffer UniversalRenderingPipeline::GetSharedUbo(const ReflectedResource& resource) {
+    alina::Buffer UniversalRenderingPipeline::GetSharedUbo(const Reflection::ResourceInfo& resource,const Reflection::StructLayout& layout) {
         if(mSharedUbos.find(resource.sharedName) != mSharedUbos.end()) {
             return mSharedUbos[resource.sharedName];
         }
         auto ubo = mDevice->createBuffer(alina::BufferDesc().setDebugName("URP - Shared Ubo: " + resource.sharedName).setType(alina::BufferType::UNIFORM));
         auto cmd = mDevice->createCommandList();
         cmd->begin();
-        cmd->writeBuffer(ubo, nullptr, resource.layout->size, 0);
+        cmd->writeBuffer(ubo, nullptr, layout.size, 0);
         cmd->end();
         mDevice->execute(cmd);
         mSharedUbos[resource.sharedName] = ubo;
-        
         //TODO: embed the globals ubo reflection
         if(!mGlobalsUboReflection.has_value()) {
-            if(resource.sharedName == "RoxEngine.URP.Globals") {
-                mGlobalsUboReflection = resource;
+            if(resource.sharedName == "RoxEngine.URP.Globals" && resource.layoutIndex.has_value()) {
+                mGlobalsUboReflection = layout;
                 mGlobalsUbo = ubo;
             }    
         }
-        
         return ubo;
     }
 }

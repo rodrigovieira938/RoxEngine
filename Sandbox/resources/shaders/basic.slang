@@ -1,5 +1,6 @@
-import "res://shaders/internal/roxengine";
-import "res://shaders/internal/urp";
+//TODO: read the resource paths
+import "./internal/roxengine";
+import "./internal/urp";
 
 
 cbuffer Uniforms {
