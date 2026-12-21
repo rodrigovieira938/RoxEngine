@@ -93,8 +93,10 @@ namespace RoxEngine::shader {
         }
     }
     VariantCompiler::~VariantCompiler() {
-        GET_SESSION->Release();
-        GET_COMPILED_PROGRAM->Release();
+        if(mSession)
+            GET_SESSION->Release();
+        if(mCompiledProgram)
+            GET_COMPILED_PROGRAM->Release();
     }
     Result<ShaderError, ShaderProgram> VariantCompiler::Compile() {
         Slang::ComPtr<slang::IBlob> loadDiagnostics;
