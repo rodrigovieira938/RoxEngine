@@ -54,7 +54,7 @@ namespace RoxEngine {
 				Panic(sResultErrorAcessedError);
 			return mError;
 		}
-		Value& GetValue() const
+		Value& GetValue()
 		{
 			if (mIsError)
 				Panic(sResultValueAcessedError);
