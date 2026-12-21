@@ -99,6 +99,9 @@ namespace RoxEngine::shader {
             GET_COMPILED_PROGRAM->Release();
     }
     Result<ShaderError, ShaderProgram> VariantCompiler::Compile() {
+        if(!mInitError.empty()) {
+            return Result<ShaderError, ShaderProgram>(ShaderError(mInitError));
+        }
         Slang::ComPtr<slang::IBlob> loadDiagnostics;
         slang::IModule* module = GET_SESSION->loadModuleFromSourceString(mMetadata.name.c_str(), mPath.c_str(), mSource.c_str(), loadDiagnostics.writeRef());
         utils::appendDiagnostics(mDiagnostics, loadDiagnostics);
