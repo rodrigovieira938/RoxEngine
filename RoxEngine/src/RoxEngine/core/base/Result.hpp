@@ -48,7 +48,7 @@ namespace RoxEngine {
 		bool IsOk() const { return !mIsError; }
 		bool IsError() const { return mIsError; }
 
-		Error& GetError() const
+		const Error& GetError() const
 		{
 			if(!mIsError)
 				Panic(sResultErrorAcessedError);
