@@ -1,6 +1,9 @@
 #pragma once
 
 #include <RoxEngine/shader/MetadataParser.hpp>
+#include <cstdint>
+#include <optional>
+#include <variant>
 namespace RoxEngine::shader {    
     class MaterialVariants{
     public:
@@ -12,6 +15,89 @@ namespace RoxEngine::shader {
     {
         std::string name;
         std::string value;
+    };
+    struct Reflection
+    {
+        struct ResourceInfo
+        {
+            enum Kind {
+                UniformBuffer,
+                StorageBuffer,
+                Texture,
+                Sampler
+            };
+            Kind kind;
+            std::string name;
+            std::string sharedName;
+            uint32_t set = 0, binding = 0;
+            std::optional<uint32_t> layoutIndex;
+        };
+        struct ScalarShape
+            {
+                enum Kind {
+                    Float,
+                    Int,
+                    Uint,
+                    Bool,
+                    Double,
+                    Half
+                };
+                Kind base;
+                uint32_t columns = 0, rows = 0;
+                uint32_t matrixStride = 0;
+        };
+        struct StructLayout
+        {
+            struct FieldInfo
+            {
+                std::string name;
+                uint32_t size = 0;
+                uint32_t offset = 0;
+                std::vector<FieldInfo> fields;
+                //Either a scalar shape or a struct index
+                std::variant<ScalarShape, uint32_t> type;
+                //TODO: multidimensional arrays
+                uint32_t arrayCount = 0;
+                uint32_t arrayStride = 0;
+            };
+            std::string name;
+            uint32_t size;
+            std::vector<FieldInfo> fields;
+        };
+        struct VertexInput
+        {
+            std::string semantic;
+            uint32_t index = 0;
+            uint32_t location = 0;
+            ScalarShape shape;
+        };
+        std::vector<ResourceInfo> resources;
+        std::vector<StructLayout> structs;
+        std::vector<VertexInput> vertexInputs;
+    };
+    enum class Target {
+        SPIRV
+    };
+    //TODO: add support for compute shaders
+    enum class Stage {
+        Vertex,
+        Shader
+    };
+    struct EntryPointInfo
+    {
+        Stage stage;
+        //name as in spirv
+        std::string name;
+        //name as in the shader
+        std::string semantic_name;
+    };
+    struct ShaderProgram
+    {
+        Target target;
+        std::vector<uint8_t> code;
+        std::vector<EntryPointInfo> entryPoints;
+        Reflection reflection;
+        std::string warnings;
     };
     //TODO: maybe add targets
     class VariantCompiler {
