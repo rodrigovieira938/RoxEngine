@@ -64,11 +64,11 @@ struct SimpleCamera {
 
 
         // Rotate around local axes
-        if (Input::IsKeyDown(Key::Left))  q = glm::angleAxis(angleSpeed, glm::vec3(0,1,0)) * q;
-        if (Input::IsKeyDown(Key::Right)) q = glm::angleAxis(-angleSpeed, glm::vec3(0,1,0)) * q;
-        if (Input::IsKeyDown(Key::Up))    q = glm::angleAxis(angleSpeed, glm::vec3(1,0,0)) * q;
-        if (Input::IsKeyDown(Key::Down))  q = glm::angleAxis(-angleSpeed, glm::vec3(1,0,0)) * q;
+        if (Input::IsKeyDown(Key::Left)) q *= glm::angleAxis(angleSpeed, glm::vec3(0,1,0));
 
+        if (Input::IsKeyDown(Key::Right)) q *= glm::angleAxis(-angleSpeed, glm::vec3(0,1,0));
+        if (Input::IsKeyDown(Key::Up)) q *= glm::angleAxis(angleSpeed, glm::vec3(1,0,0));
+        if (Input::IsKeyDown(Key::Down)) q *= glm::angleAxis(-angleSpeed, glm::vec3(1,0,0));
 
         // Store back as Euler for your GetMatrix()
         transform.rotation = glm::eulerAngles(q);
