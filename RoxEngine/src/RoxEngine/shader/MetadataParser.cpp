@@ -179,12 +179,12 @@ namespace RoxEngine::shader::MetadataParser {
 
         // "category=metal transparent=false lowpoly" ->
         //   {category, metal}, {transparent, false}, {lowpoly, ""}
-        inline std::vector<MaterialTag> parseTagValue(std::string_view value)
+        inline std::vector<Metadata::MaterialTag> parseTagValue(std::string_view value)
         {
-            std::vector<MaterialTag> tags;
+            std::vector<Metadata::MaterialTag> tags;
             for (const std::string& token : utils::splitWhitespace(value))
             {
-                MaterialTag tag;
+                Metadata::MaterialTag tag;
                 std::string_view key, val;
                 if (utils::splitOnce(token, '=', key, val))
                 {
@@ -319,7 +319,7 @@ namespace RoxEngine::shader::MetadataParser {
                 }
                 else
                 {
-                    std::vector<MaterialTag> parsed = details::parseTagValue(value);
+                    std::vector<Metadata::MaterialTag> parsed = details::parseTagValue(value);
                     res.metadata.tags.insert(res.metadata.tags.end(), parsed.begin(), parsed.end());
                 }
             } else {

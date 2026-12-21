@@ -214,8 +214,11 @@ namespace RoxEngine::shader {
         program.target = Target::SPIRV;
         program.code = utils::blobToByteVec(code);
         program.entryPoints = entryPointInfos;
+        //Copies the render state but not the name, domain and permutations
+        program.metadata = mMetadata;
         compiledProgram->AddRef(); //Add the ref for this class
         
+
         return extractReflection(program);
     }
     namespace {
