@@ -231,10 +231,11 @@ namespace RoxEngine::shader {
             case slang::TypeReflection::ScalarType::Int16:
             case slang::TypeReflection::ScalarType::Int32:
             case slang::TypeReflection::ScalarType::Int64:
+                                                             kind = Shape::Int;    return true;
             case slang::TypeReflection::ScalarType::UInt8:
             case slang::TypeReflection::ScalarType::UInt16:
             case slang::TypeReflection::ScalarType::UInt32:
-            case slang::TypeReflection::ScalarType::UInt64:  kind = Shape::Int;    return true;
+            case slang::TypeReflection::ScalarType::UInt64:  kind = Shape::Uint;    return true;
             case slang::TypeReflection::ScalarType::Float16: kind = Shape::Half;   return true;
             case slang::TypeReflection::ScalarType::Float32: kind = Shape::Float;  return true;
             case slang::TypeReflection::ScalarType::Float64: kind = Shape::Double; return true;
